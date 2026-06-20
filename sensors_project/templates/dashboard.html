@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensor Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Georgia, 'Times New Roman', Times, serif;
+        }
+
+        body {
+            background-color: #c7c8bc;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #221596;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .search-box input {
+            width: 300px;
+            padding: 12px;
+            border: 1px solid #633535;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .sensor-card {
+            background: rgb(105, 137, 205);
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgb(0, 0, 0);
+            transition: transform 0.3s;
+        }
+
+        .sensor-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .sensor-title {
+            text-align: center;
+            color: #204d7e;
+            margin-bottom: 10px;
+        }
+
+        .location {
+            text-align: center;
+            color: #493d3d;
+            margin-bottom: 15px;
+        }
+
+        table {
+            padding: 20px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            background-color: #28878e;
+            color: rgb(147, 186, 198);
+            padding: 12px;
+        }
+
+        table td {
+            padding: 12px;
+            text-align: center;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #bcbb70;
+        }
+
+        table tr:hover {
+            background-color: #6788b2;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            color: rgb(127, 217, 104);
+            font-weight: bold;
+        }
+
+        .good {
+            background-color: green;
+        }
+
+        .moderate {
+            background-color: orange;
+        }
+
+        .poor {
+            background-color: red;
+        }
+
+        @media(max-width:768px) {
+            table {
+                font-size: 12px;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1> Sensor Monitoring Dashboard</h1>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search sensor..."
+            onkeyup="filterSensors()">
+    </div>
+
+    {% for sensor in sensors %}
+    <div class="sensor-card sensor-item">
+
+        <h2 class="sensor-title">{{ sensor.name }}</h2>
+
+        <p class="location">
+            📍 {{ sensor.location }}
+        </p>
+
+        <table>
+            <tr>
+                <th>Temperature (°C)</th>
+                <th>Humidity (%)</th>
+                <th>AQI</th>
+                <th>Status</th>
+                <th>Temperatura status</th>
+            </tr>
+
+            {% for data in sensor.sensordata_set.all %}
+            <tr>
+                <td>{{ data.temperature }}</td>
+                <td>{{ data.humidity }}</td>
+                <td>{{ data.aqi }}</td>
+
+                <td>
+                    {% if data.aqi <= 35 %}
+                        <span class="badge good">Good</span>
+                    {% elif data.aqi <= 40 %}
+                        <span class="badge moderate">Moderate</span>
+                    {% else %}
+                        <span class="badge poor">Poor</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if data.temperature <= 23 %}
+                        <span class="badge good">Good</span>
+                    {% elif data.temperature <= 27 %}
+                        <span class="badge moderate">Moderate</span>
+                    {% else %}
+                        <span class="badge poor">Poor</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+    {% endfor %}
+
+</div>
+
+<script>
+function filterSensors() {
+
+    let input = document.getElementById("searchInput");
+    let filter = input.value.toLowerCase();
+
+    let sensors = document.getElementsByClassName("sensor-item");
+
+    for (let i = 0; i < sensors.length; i++) {
+
+        let title = sensors[i]
+            .querySelector(".sensor-title")
+            .innerText
+            .toLowerCase();
+
+        if (title.includes(filter)) {
+            sensors[i].style.display = "";
+        } else {
+            sensors[i].style.display = "none";
+        }
+    }
+}
+</script>
+
+</body>
+</html>
